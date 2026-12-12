@@ -20,6 +20,7 @@ Configura no Cloud Run:
 - `GCS_BUCKET`: Nome do bucket Cloud Storage
 - `PUBLIC_HOST_BASE_URL`: URL base HTTPS do teu Load Balancer / CDN (opcional; fallback para Cloud Storage)
 - `MAX_UPLOAD_BYTES`: Limite de upload em bytes (ex: `52428800` para 50 MB)
+- `WEB_ALLOWED_ORIGINS`: lista separada por vírgulas das origens web autorizadas por CORS. Por padrão, permite apenas `https://kennedyzs383-ship-it.github.io`. Acrescenta a origem do teu domínio personalizado quando o configurares; não uses `*` em produção.
 
 ## 3. Deploy no Google Cloud Run
 ```bash
