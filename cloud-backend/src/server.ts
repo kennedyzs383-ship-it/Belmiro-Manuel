@@ -13,6 +13,12 @@ const GCP_PROJECT_ID = process.env.GCP_PROJECT_ID || "";
 const GCS_BUCKET = process.env.GCS_BUCKET || "";
 const PUBLIC_HOST_BASE_URL = (process.env.PUBLIC_HOST_BASE_URL || "").replace(/\/+$/, "");
 const MAX_UPLOAD_BYTES = Number(process.env.MAX_UPLOAD_BYTES || 50 * 1024 * 1024);
+const WEB_ALLOWED_ORIGINS = new Set(
+  (process.env.WEB_ALLOWED_ORIGINS || "https://kennedyzs383-ship-it.github.io")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+);
 
 if (!admin.apps.length) {
   admin.initializeApp();
@@ -47,7 +53,19 @@ const app = express();
 app.use(express.json({ limit: "1mb" }));
 app.use(
   cors({
-    origin: false,
+    // Allow the deployed SiteForge web origin and explicitly configured custom origins.
+    // Requests without an Origin header (Android/native clients and server-to-server calls)
+    // continue to work; browser origins not on the allowlist receive no CORS permission.
+    origin: (origin, callback) => {
+      if (!origin || WEB_ALLOWED_ORIGINS.has(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(null, false);
+    },
+    methods: ["GET", "POST", "OPTIONS"],
+    allowedHeaders: ["Authorization", "Content-Type"],
+    maxAge: 86400,
   })
 );
 
