@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="SiteForge — carrega, visualiza e prepara os teus websites para publicação.">
+  <title>SiteForge — Plataforma de websites</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" data-page="overview"><span class="brand-mark">S</span><span>siteforge<small>WEB STUDIO</small></span></a>
+      <div class="workspace-label">ESPAÇO DE TRABALHO</div>
+      <nav>
+        <button class="nav-link active" data-page="overview"><span>⌂</span> Visão geral</button>
+        <button class="nav-link" data-page="websites"><span>▣</span> Os meus websites</button>
+        <button class="nav-link" data-page="upload"><span>↑</span> Carregar projeto</button>
+        <button class="nav-link" data-page="deployments"><span>↗</span> Publicações</button>
+        <button class="nav-link" data-page="domains"><span>◎</span> Domínios</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="nav-link" data-page="settings"><span>⚙</span> Definições</button>
+        <div class="storage-card"><div class="storage-icon">◇</div><strong>Área de trabalho local</strong><p>Os projetos desta versão ficam guardados neste navegador.</p><span class="storage-status"><i></i> Armazenamento do dispositivo</span></div>
+        <div class="profile"><div class="avatar">SF</div><div><strong>Meu espaço</strong><small>Versão web</small></div></div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Abrir menu">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <strong id="crumb">Visão geral</strong></div>
+        <div class="top-actions"><span class="online-dot"></span><span class="top-status">Ambiente de demonstração local</span><button class="primary small" data-page="upload">＋ Novo projeto</button></div>
+      </header>
+      <section class="page active" id="page-overview">
+        <div class="welcome-row"><div><div class="eyebrow">O TEU ESTÚDIO WEB</div><h1>Constrói. Visualiza. Publica.</h1><p class="muted">Gere os teus projetos web num só lugar.</p></div><button class="primary" data-page="upload">＋ Carregar projeto</button></div>
+        <div class="notice"><span class="notice-icon">i</span><div><strong>Pré-visualização web disponível</strong><p>Podes carregar um ficheiro HTML, uma pasta de website ou um ZIP e abrir uma pré-visualização. A publicação pública dos teus projetos requer a ligação do serviço Cloud Run nas definições.</p></div></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-label">Projetos neste navegador</div><div class="stat-value" id="statProjects">0</div><div class="stat-foot">Projetos guardados localmente</div><span class="stat-symbol">▣</span></article>
+          <article class="stat-card"><div class="stat-label">Pré-visualizações</div><div class="stat-value" id="statPreviews">0</div><div class="stat-foot">Sessões abertas neste dispositivo</div><span class="stat-symbol">◉</span></article>
+          <article class="stat-card"><div class="stat-label">Publicações online</div><div class="stat-value">—</div><div class="stat-foot">Serviço de publicação por configurar</div><span class="stat-symbol">↗</span></article>
+        </div>
+        <div class="section-heading"><div><h2>Acesso rápido</h2><p class="muted">Começa por carregar o teu projeto.</p></div></div>
+        <div class="quick-grid">
+          <button class="quick-card" data-page="upload"><span class="quick-icon violet">↑</span><strong>Carregar website</strong><small>HTML, pasta ou ZIP</small><b>Começar →</b></button>
+          <button class="quick-card" data-page="websites"><span class="quick-icon blue">▣</span><strong>Os meus websites</strong><small>Ver projetos guardados</small><b>Abrir →</b></button>
+          <button class="quick-card" data-page="deployments"><span class="quick-icon green">↗</span><strong>Publicações</strong><small>Consultar estado</small><b>Ver estado →</b></button>
+        </div>
+        <div class="section-heading"><div><h2>Projetos recentes</h2><p class="muted">Os últimos projetos que abriste neste navegador.</p></div><button class="text-button" data-page="websites">Ver todos →</button></div>
+        <div id="recentProjects" class="project-list empty-state"><div class="empty-icon">▱</div><strong>Ainda não tens projetos</strong><p>Carrega o teu primeiro website para começar.</p><button class="outline" data-page="upload">Carregar projeto</button></div>
+      </section>
+      <section class="page" id="page-websites">
+        <div class="page-heading"><div><div class="eyebrow">BIBLIOTECA</div><h1>Os meus websites</h1><p class="muted">Projetos registados neste navegador.</p></div><button class="primary" data-page="upload">＋ Carregar projeto</button></div>
+        <div id="allProjects" class="project-list empty-state"><div class="empty-icon">▱</div><strong>Nenhum website guardado</strong><p>Carrega um HTML, uma pasta ou um ZIP.</p><button class="outline" data-page="upload">Carregar projeto</button></div>
+      </section>
+      <section class="page" id="page-upload">
+        <div class="page-heading"><div><div class="eyebrow">NOVO PROJETO</div><h1>Carregar website</h1><p class="muted">Importa o código do teu website para o visualizar no navegador.</p></div></div>
+        <div class="upload-layout">
+          <div class="upload-panel">
+            <div class="dropzone" id="dropzone"><div class="upload-cloud">↑</div><h2>Arrasta os ficheiros para aqui</h2><p>ou escolhe como queres importar o projeto</p>
+              <div class="upload-buttons"><label class="outline file-button">Escolher ZIP<input type="file" id="zipInput" accept=".zip,application/zip"></label><label class="outline file-button">Escolher HTML<input type="file" id="htmlInput" accept=".html,.htm,text/html"></label><label class="outline file-button">Escolher pasta<input type="file" id="folderInput" webkitdirectory directory multiple></label></div>
+              <small>Formatos suportados: ZIP, HTML e pastas com index.html.</small>
+            </div>
+            <div class="upload-progress" id="uploadProgress" hidden><div class="progress-line"><span id="progressText">A preparar ficheiros…</span><strong id="progressPercent">0%</strong></div><div class="progress-track"><i id="progressBar"></i></div></div>
+          </div>
+          <aside class="info-panel"><h3>Antes de carregar</h3><ul><li>Para um website completo, inclui HTML, CSS, JavaScript e imagens.</li><li>Em pastas ou ZIP, o ponto de entrada deve ser <code>index.html</code>.</li><li>Projetos React, Next.js ou Vite precisam de ser compilados para ficheiros estáticos antes da pré-visualização.</li></ul><div class="tip"><strong>Privacidade</strong><p>Os ficheiros são processados no teu navegador. Esta versão não envia o código para um servidor.</p></div></aside>
+        </div>
+        <div id="uploadResult" class="upload-result" hidden></div>
+      </section>
+      <section class="page" id="page-deployments">
+        <div class="page-heading"><div><div class="eyebrow">ENTREGA</div><h1>Publicações</h1><p class="muted">Acompanha as publicações dos teus websites.</p></div></div>
+        <div class="notice warning"><span class="notice-icon">!</span><div><strong>Serviço de publicação ainda não ligado</strong><p>O código Android já prevê um backend Cloud Run para criar publicações. Para ativar esta função na versão web, é necessário configurar o endpoint HTTPS e autenticação segura do Firebase.</p><button class="text-button" data-page="settings">Abrir definições →</button></div></div>
+        <div class="empty-state"><div class="empty-icon">↗</div><strong>Sem publicações registadas</strong><p>Quando o serviço de publicação estiver ligado, os estados serão apresentados aqui.</p></div>
+      </section>
+      <section class="page" id="page-domains">
+        <div class="page-heading"><div><div class="eyebrow">ENDEREÇOS</div><h1>Domínios</h1><p class="muted">Prepara os domínios personalizados dos teus websites.</p></div></div>
+        <div class="notice warning"><span class="notice-icon">!</span><div><strong>Gestão de DNS por ligar</strong><p>Adicionar e verificar domínios exige o serviço de backend e a configuração DNS. Esta página não altera registos DNS.</p></div></div>
+        <div class="empty-state"><div class="empty-icon">◎</div><strong>Nenhum domínio configurado</strong><p>Os domínios serão apresentados aqui quando a infraestrutura estiver ligada.</p></div>
+      </section>
+      <section class="page" id="page-settings">
+        <div class="page-heading"><div><div class="eyebrow">CONFIGURAÇÃO</div><h1>Definições</h1><p class="muted">Configuração da versão web do SiteForge.</p></div></div>
+        <div class="settings-card"><div><h3>Serviço de publicação Cloud Run</h3><p class="muted">O endpoint deve ser HTTPS e disponibilizar as rotas /health e /api/websites/{id}/publish.</p></div><label for="cloudEndpoint">Endpoint HTTPS</label><input id="cloudEndpoint" type="url" placeholder="https://teu-servico.run.app"><div class="settings-actions"><button class="outline" id="testEndpoint">Testar ligação</button><button class="primary" id="saveEndpoint">Guardar neste navegador</button></div><p id="endpointMessage" class="form-message">Ainda não configurado. Guardar o endpoint não ativa a publicação sem autenticação Firebase e permissões CORS.</p></div>
+        <div class="settings-card"><h3>Dados locais</h3><p class="muted">Remove os nomes e registos de projetos guardados neste navegador. Os ficheiros originais não são enviados nem armazenados pelo SiteForge.</p><button class="danger-button" id="clearProjects">Limpar projetos locais</button></div>
+      </section>
+      <footer class="footer">SiteForge Web <span>•</span> Primeira versão de navegador <span>•</span> Aplicação Android preservada no repositório</footer>
+    </main>
+  </div>
+  <div class="preview-modal" id="previewModal" aria-hidden="true"><div class="preview-window"><div class="preview-toolbar"><div><strong id="previewTitle">Pré-visualização</strong><small id="previewMeta">Website carregado localmente</small></div><div class="preview-actions"><button class="outline small" id="openPreviewTab">Abrir separador</button><button class="icon-button" id="closePreview" aria-label="Fechar">×</button></div></div><iframe id="previewFrame" title="Pré-visualização do website" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe></div></div>
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>
