@@ -1,0 +1,6 @@
+{
+  "name": "SiteForge",
+  "description": "Plataforma profissional de hospedagem, gestão, pré-visualização, domínios personalizados e publicação de websites na nuvem.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

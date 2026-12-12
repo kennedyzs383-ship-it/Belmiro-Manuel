@@ -1,0 +1,188 @@
+{
+  "entities": {
+    "Website": {
+      "title": "Website",
+      "description": "Hosted website project owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "name": { "type": "string", "description": "Website display name." },
+        "slug": { "type": "string", "description": "URL-safe project slug." },
+        "detectedTech": {
+          "type": "string",
+          "enum": ["REACT", "NEXTJS", "VITE", "TYPESCRIPT", "HTML_CSS_JS", "UNKNOWN"]
+        },
+        "detectedTechLabel": { "type": "string" },
+        "entryPoint": { "type": "string" },
+        "packageName": { "type": "string" },
+        "dependenciesCount": { "type": "integer" },
+        "dependenciesSummary": { "type": "array" },
+        "storageBytes": { "type": "integer" },
+        "fileCount": { "type": "integer" },
+        "currentVersionNumber": { "type": "integer" },
+        "previousVersionNumber": { "type": "integer" },
+        "publishStatus": {
+          "type": "string",
+          "enum": ["DRAFT", "PREPARING", "BUILDING", "PUBLISHING", "PUBLISHED", "ERROR"]
+        },
+        "publicUrl": { "type": "string" },
+        "customDomain": { "type": "string" },
+        "lastError": { "type": "string" },
+        "localSandboxPath": { "type": "string" },
+        "hasRunnableStaticBundle": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId", "name", "slug", "detectedTech", "detectedTechLabel",
+        "entryPoint", "dependenciesCount", "dependenciesSummary",
+        "storageBytes", "fileCount", "currentVersionNumber",
+        "publishStatus", "localSandboxPath", "hasRunnableStaticBundle",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "WebsiteVersion": {
+      "title": "WebsiteVersion",
+      "description": "Immutable snapshot of an uploaded website version.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "websiteId": { "type": "string" },
+        "versionNumber": { "type": "integer" },
+        "sourceFileName": { "type": "string" },
+        "sourceKind": { "type": "string", "enum": ["ZIP", "SINGLE_FILES"] },
+        "detectedTechLabel": { "type": "string" },
+        "entryPoint": { "type": "string" },
+        "storageBytes": { "type": "integer" },
+        "fileCount": { "type": "integer" },
+        "sha256Checksum": { "type": "string" },
+        "buildStatus": {
+          "type": "string",
+          "enum": ["READY", "PREPARING", "BUILDING", "PUBLISHING", "PUBLISHED", "FAILED", "ROLLED_BACK"]
+        },
+        "releaseNotes": { "type": "string" },
+        "preservedOriginalPath": { "type": "string" },
+        "extractedPath": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "websiteId", "versionNumber", "sourceFileName", "sourceKind",
+        "detectedTechLabel", "entryPoint", "storageBytes", "fileCount",
+        "sha256Checksum", "buildStatus", "releaseNotes",
+        "preservedOriginalPath", "extractedPath", "createdAt", "updatedAt"
+      ]
+    },
+    "CustomDomain": {
+      "title": "CustomDomain",
+      "description": "Custom domain configured and verified via live DNS and TLS checks.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "domainName": { "type": "string" },
+        "websiteId": { "type": "string" },
+        "websiteName": { "type": "string" },
+        "verificationToken": { "type": "string" },
+        "cnameTarget": { "type": "string" },
+        "ownershipVerified": { "type": "boolean" },
+        "dnsConnected": { "type": "boolean" },
+        "sslActive": { "type": "boolean" },
+        "sslStatus": { "type": "string", "enum": ["PENDING", "ACTIVE", "ERROR"] },
+        "lastCheckedAt": { "type": "string", "format": "date-time" },
+        "lastCheckSummary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "domainName", "verificationToken", "cnameTarget",
+        "ownershipVerified", "dnsConnected", "sslActive", "sslStatus",
+        "lastCheckSummary", "createdAt", "updatedAt"
+      ]
+    },
+    "DeploymentRecord": {
+      "title": "DeploymentRecord",
+      "description": "Cloud publishing pipeline execution record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "websiteId": { "type": "string" },
+        "websiteName": { "type": "string" },
+        "versionNumber": { "type": "integer" },
+        "status": {
+          "type": "string",
+          "enum": ["PREPARING", "BUILDING", "PUBLISHING", "PUBLISHED", "ERROR"]
+        },
+        "publicUrl": { "type": "string" },
+        "customDomain": { "type": "string" },
+        "logSummary": { "type": "string" },
+        "errorMessage": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "websiteId", "websiteName", "versionNumber",
+        "status", "logSummary", "createdAt", "updatedAt"
+      ]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Immutable security and operations audit log entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "action": { "type": "string" },
+        "targetName": { "type": "string" },
+        "details": { "type": "string" },
+        "severity": { "type": "string", "enum": ["INFO", "SUCCESS", "WARNING", "ERROR"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "action", "targetName", "details", "severity", "createdAt"]
+    },
+    "CloudInfraSettings": {
+      "title": "CloudInfraSettings",
+      "description": "Owner Google Cloud infrastructure connection settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "cloudRunEndpointUrl": { "type": "string" },
+        "gcpProjectId": { "type": "string" },
+        "gcsBucketName": { "type": "string" },
+        "defaultCnameTarget": { "type": "string" },
+        "maxUploadSizeMb": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "cloudRunEndpointUrl", "gcpProjectId",
+        "gcsBucketName", "defaultCnameTarget", "maxUploadSizeMb",
+        "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/websites/{websiteId}": {
+      "schema": { "$ref": "#/entities/Website" },
+      "description": "Owner websites metadata and current active status."
+    },
+    "/users/{userId}/websites/{websiteId}/versions/{versionId}": {
+      "schema": { "$ref": "#/entities/WebsiteVersion" },
+      "description": "Preserved historical and current uploaded website versions."
+    },
+    "/users/{userId}/domains/{domainId}": {
+      "schema": { "$ref": "#/entities/CustomDomain" },
+      "description": "Custom domains with live DNS and SSL verification states."
+    },
+    "/users/{userId}/deployments/{deploymentId}": {
+      "schema": { "$ref": "#/entities/DeploymentRecord" },
+      "description": "Cloud Build and Cloud Run deployment history."
+    },
+    "/users/{userId}/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogEntry" },
+      "description": "Append-only operational and security audit log."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/CloudInfraSettings" },
+      "description": "Owner Google Cloud infrastructure endpoint configuration."
+    }
+  }
+}

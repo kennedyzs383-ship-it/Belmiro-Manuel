@@ -1,0 +1,329 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened global primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidWebsite(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 80 &&
+        data.detectedTech in ['REACT', 'NEXTJS', 'VITE', 'TYPESCRIPT', 'HTML_CSS_JS', 'UNKNOWN'] &&
+        data.detectedTechLabel is string && data.detectedTechLabel.size() >= 1 && data.detectedTechLabel.size() <= 60 &&
+        data.entryPoint is string && data.entryPoint.size() >= 1 && data.entryPoint.size() <= 200 &&
+        (!('packageName' in data) || (data.packageName is string && data.packageName.size() <= 120)) &&
+        data.dependenciesCount is int && data.dependenciesCount >= 0 && data.dependenciesCount <= 10000 &&
+        data.dependenciesSummary is list && data.dependenciesSummary.size() <= 30 &&
+        (data.dependenciesSummary.size() == 0 || data.dependenciesSummary[0] is string) &&
+        data.storageBytes is int && data.storageBytes >= 0 && data.storageBytes <= 1073741824 &&
+        data.fileCount is int && data.fileCount >= 0 && data.fileCount <= 50000 &&
+        data.currentVersionNumber is int && data.currentVersionNumber >= 1 && data.currentVersionNumber <= 10000 &&
+        (!('previousVersionNumber' in data) || (data.previousVersionNumber is int && data.previousVersionNumber >= 1 && data.previousVersionNumber <= 10000)) &&
+        data.publishStatus in ['DRAFT', 'PREPARING', 'BUILDING', 'PUBLISHING', 'PUBLISHED', 'ERROR'] &&
+        (!('publicUrl' in data) || (data.publicUrl is string && data.publicUrl.size() <= 300)) &&
+        (!('customDomain' in data) || (data.customDomain is string && data.customDomain.size() <= 253)) &&
+        (!('lastError' in data) || (data.lastError is string && data.lastError.size() <= 500)) &&
+        data.localSandboxPath is string && data.localSandboxPath.size() >= 1 && data.localSandboxPath.size() <= 300 &&
+        data.hasRunnableStaticBundle is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidWebsiteVersion(data, userId, websiteId) {
+      return data.userId is string && data.userId == userId &&
+        data.websiteId is string && data.websiteId == websiteId &&
+        data.versionNumber is int && data.versionNumber >= 1 && data.versionNumber <= 10000 &&
+        data.sourceFileName is string && data.sourceFileName.size() >= 1 && data.sourceFileName.size() <= 200 &&
+        data.sourceKind in ['ZIP', 'SINGLE_FILES'] &&
+        data.detectedTechLabel is string && data.detectedTechLabel.size() >= 1 && data.detectedTechLabel.size() <= 60 &&
+        data.entryPoint is string && data.entryPoint.size() >= 1 && data.entryPoint.size() <= 200 &&
+        data.storageBytes is int && data.storageBytes >= 0 && data.storageBytes <= 1073741824 &&
+        data.fileCount is int && data.fileCount >= 0 && data.fileCount <= 50000 &&
+        data.sha256Checksum is string && data.sha256Checksum.size() == 64 &&
+        data.buildStatus in ['READY', 'PREPARING', 'BUILDING', 'PUBLISHING', 'PUBLISHED', 'FAILED', 'ROLLED_BACK'] &&
+        data.releaseNotes is string && data.releaseNotes.size() <= 300 &&
+        data.preservedOriginalPath is string && data.preservedOriginalPath.size() >= 1 && data.preservedOriginalPath.size() <= 300 &&
+        data.extractedPath is string && data.extractedPath.size() >= 1 && data.extractedPath.size() <= 300 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCustomDomain(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.domainName is string && data.domainName.size() >= 3 && data.domainName.size() <= 253 &&
+        (!('websiteId' in data) || (data.websiteId is string && data.websiteId.size() <= 128)) &&
+        (!('websiteName' in data) || (data.websiteName is string && data.websiteName.size() <= 80)) &&
+        data.verificationToken is string && data.verificationToken.size() >= 10 && data.verificationToken.size() <= 120 &&
+        data.cnameTarget is string && data.cnameTarget.size() >= 1 && data.cnameTarget.size() <= 253 &&
+        data.ownershipVerified is bool &&
+        data.dnsConnected is bool &&
+        data.sslActive is bool &&
+        data.sslStatus in ['PENDING', 'ACTIVE', 'ERROR'] &&
+        (!('lastCheckedAt' in data) || (data.lastCheckedAt is timestamp && data.lastCheckedAt <= request.time)) &&
+        data.lastCheckSummary is string && data.lastCheckSummary.size() <= 400 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDeployment(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.websiteId is string && data.websiteId.size() >= 1 && data.websiteId.size() <= 128 &&
+        data.websiteName is string && data.websiteName.size() >= 1 && data.websiteName.size() <= 80 &&
+        data.versionNumber is int && data.versionNumber >= 1 && data.versionNumber <= 10000 &&
+        data.status in ['PREPARING', 'BUILDING', 'PUBLISHING', 'PUBLISHED', 'ERROR'] &&
+        (!('publicUrl' in data) || (data.publicUrl is string && data.publicUrl.size() <= 300)) &&
+        (!('customDomain' in data) || (data.customDomain is string && data.customDomain.size() <= 253)) &&
+        data.logSummary is string && data.logSummary.size() <= 2000 &&
+        (!('errorMessage' in data) || (data.errorMessage is string && data.errorMessage.size() <= 500)) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAuditLog(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.action is string && data.action.size() >= 1 && data.action.size() <= 80 &&
+        data.targetName is string && data.targetName.size() >= 1 && data.targetName.size() <= 120 &&
+        data.details is string && data.details.size() <= 400 &&
+        data.severity in ['INFO', 'SUCCESS', 'WARNING', 'ERROR'] &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidCloudInfraSettings(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.cloudRunEndpointUrl is string && data.cloudRunEndpointUrl.size() <= 300 &&
+        data.gcpProjectId is string && data.gcpProjectId.size() <= 100 &&
+        data.gcsBucketName is string && data.gcsBucketName.size() <= 100 &&
+        data.defaultCnameTarget is string && data.defaultCnameTarget.size() <= 253 &&
+        data.maxUploadSizeMb is int && data.maxUploadSizeMb >= 1 && data.maxUploadSizeMb <= 200 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      // User-owned Websites
+      match /websites/{websiteId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(websiteId);
+        allow create: if isOwner(userId) &&
+                         isValidId(websiteId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'name', 'slug', 'detectedTech', 'detectedTechLabel',
+                           'entryPoint', 'dependenciesCount', 'dependenciesSummary',
+                           'storageBytes', 'fileCount', 'currentVersionNumber',
+                           'publishStatus', 'localSandboxPath', 'hasRunnableStaticBundle',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'name', 'slug', 'detectedTech', 'detectedTechLabel',
+                           'entryPoint', 'packageName', 'dependenciesCount', 'dependenciesSummary',
+                           'storageBytes', 'fileCount', 'currentVersionNumber', 'previousVersionNumber',
+                           'publishStatus', 'publicUrl', 'customDomain', 'lastError',
+                           'localSandboxPath', 'hasRunnableStaticBundle', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidWebsite(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(websiteId) &&
+                         isValidWebsite(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().slug == existing().slug && (
+                           // Action: Version update or rollback
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'name', 'detectedTech', 'detectedTechLabel', 'entryPoint',
+                             'packageName', 'dependenciesCount', 'dependenciesSummary',
+                             'storageBytes', 'fileCount', 'currentVersionNumber',
+                             'previousVersionNumber', 'localSandboxPath',
+                             'hasRunnableStaticBundle', 'publishStatus', 'lastError', 'updatedAt'
+                           ]) ||
+                           // Action: Publish pipeline state transition
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'publishStatus', 'publicUrl', 'lastError', 'updatedAt'
+                           ]) ||
+                           // Action: Custom domain link/unlink
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'customDomain', 'updatedAt'
+                           ]) ||
+                           // Action: Rename website
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'name', 'updatedAt'
+                           ])
+                         );
+        allow delete: if isOwner(userId) && isValidId(websiteId);
+
+        // Website Versions Subcollection
+        match /versions/{versionId} {
+          allow list: if isOwner(userId) && isValidId(websiteId);
+          allow get: if isOwner(userId) && isValidId(websiteId) && isValidId(versionId);
+          allow create: if isOwner(userId) &&
+                           isValidId(websiteId) &&
+                           isValidId(versionId) &&
+                           exists(/databases/$(database)/documents/users/$(userId)/websites/$(websiteId)) &&
+                           incoming().keys().hasAll([
+                             'userId', 'websiteId', 'versionNumber', 'sourceFileName', 'sourceKind',
+                             'detectedTechLabel', 'entryPoint', 'storageBytes', 'fileCount',
+                             'sha256Checksum', 'buildStatus', 'releaseNotes',
+                             'preservedOriginalPath', 'extractedPath', 'createdAt', 'updatedAt'
+                           ]) &&
+                           incoming().keys().hasOnly([
+                             'userId', 'websiteId', 'versionNumber', 'sourceFileName', 'sourceKind',
+                             'detectedTechLabel', 'entryPoint', 'storageBytes', 'fileCount',
+                             'sha256Checksum', 'buildStatus', 'releaseNotes',
+                             'preservedOriginalPath', 'extractedPath', 'createdAt', 'updatedAt'
+                           ]) &&
+                           isValidWebsiteVersion(incoming(), userId, websiteId);
+          allow update: if isOwner(userId) &&
+                           isValidId(websiteId) &&
+                           isValidId(versionId) &&
+                           isValidWebsiteVersion(incoming(), userId, websiteId) &&
+                           incoming().userId == existing().userId &&
+                           incoming().websiteId == existing().websiteId &&
+                           incoming().versionNumber == existing().versionNumber &&
+                           incoming().sha256Checksum == existing().sha256Checksum &&
+                           incoming().createdAt == existing().createdAt &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'buildStatus', 'releaseNotes', 'updatedAt'
+                           ]);
+          allow delete: if isOwner(userId) && isValidId(websiteId) && isValidId(versionId);
+        }
+      }
+
+      // User-owned Custom Domains
+      match /domains/{domainId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(domainId);
+        allow create: if isOwner(userId) &&
+                         isValidId(domainId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'domainName', 'verificationToken', 'cnameTarget',
+                           'ownershipVerified', 'dnsConnected', 'sslActive', 'sslStatus',
+                           'lastCheckSummary', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'domainName', 'websiteId', 'websiteName',
+                           'verificationToken', 'cnameTarget', 'ownershipVerified',
+                           'dnsConnected', 'sslActive', 'sslStatus', 'lastCheckedAt',
+                           'lastCheckSummary', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCustomDomain(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(domainId) &&
+                         isValidCustomDomain(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().domainName == existing().domainName &&
+                         incoming().verificationToken == existing().verificationToken &&
+                         incoming().createdAt == existing().createdAt && (
+                           // Action: Live DNS & SSL verification result
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'ownershipVerified', 'dnsConnected', 'sslActive',
+                             'sslStatus', 'lastCheckedAt', 'lastCheckSummary', 'updatedAt'
+                           ]) ||
+                           // Action: Link or unlink website
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'websiteId', 'websiteName', 'cnameTarget', 'updatedAt'
+                           ])
+                         );
+        allow delete: if isOwner(userId) && isValidId(domainId);
+      }
+
+      // User-owned Cloud Deployments
+      match /deployments/{deploymentId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(deploymentId);
+        allow create: if isOwner(userId) &&
+                         isValidId(deploymentId) &&
+                         exists(/databases/$(database)/documents/users/$(userId)/websites/$(incoming().websiteId)) &&
+                         incoming().keys().hasAll([
+                           'userId', 'websiteId', 'websiteName', 'versionNumber',
+                           'status', 'logSummary', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'websiteId', 'websiteName', 'versionNumber',
+                           'status', 'publicUrl', 'customDomain', 'logSummary',
+                           'errorMessage', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidDeployment(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(deploymentId) &&
+                         isValidDeployment(incoming(), userId) &&
+                         existing().status in ['PREPARING', 'BUILDING', 'PUBLISHING'] &&
+                         incoming().userId == existing().userId &&
+                         incoming().websiteId == existing().websiteId &&
+                         incoming().versionNumber == existing().versionNumber &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'status', 'publicUrl', 'logSummary', 'errorMessage', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(deploymentId);
+      }
+
+      // Immutable Audit Logs
+      match /audit_logs/{logId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow create: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'action', 'targetName', 'details', 'severity', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'action', 'targetName', 'details', 'severity', 'createdAt'
+                         ]) &&
+                         isValidAuditLog(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+
+      // Cloud Infrastructure Settings
+      match /settings/{settingId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(settingId);
+        allow create: if isOwner(userId) &&
+                         settingId == 'cloud_infra' &&
+                         incoming().keys().hasAll([
+                           'userId', 'cloudRunEndpointUrl', 'gcpProjectId',
+                           'gcsBucketName', 'defaultCnameTarget', 'maxUploadSizeMb',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'cloudRunEndpointUrl', 'gcpProjectId',
+                           'gcsBucketName', 'defaultCnameTarget', 'maxUploadSizeMb',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCloudInfraSettings(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         settingId == 'cloud_infra' &&
+                         isValidCloudInfraSettings(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'cloudRunEndpointUrl', 'gcpProjectId', 'gcsBucketName',
+                           'defaultCnameTarget', 'maxUploadSizeMb', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && settingId == 'cloud_infra';
+      }
+    }
+  }
+}
